@@ -21,6 +21,9 @@ Instantly navigate through all your experiment directories with:
 ```bash
 curl -sL https://raw.githubusercontent.com/tobi/try/refs/heads/main/try.rb > ~/.local/try.rb
 
+# Make "try" executable so it can be run directly
+chmod +x ~/.local/try.rb
+
 # Add to your shell (bash/zsh)
 echo 'eval "$(~/.local/try.rb init ~/src/tries)"' >> ~/.zshrc
 ```
@@ -111,31 +114,6 @@ export TRY_PATH=~/code/sketches
 ```
 
 Default: `~/src/tries`
-
-## Nix
-
-### Quick start
-
-```bash
-nix run github:tobi/try
-nix run github:tobi/try -- --help
-nix run github:tobi/try init ~/my-tries
-```
-
-### Home Manager
-
-```nix
-{
-  inputs.try.url = "github:tobi/try";
-  
-  imports = [ inputs.try.homeManagerModules.default ];
-  
-  programs.try = {
-    enable = true;
-    path = "~/experiments";  # optional, defaults to ~/src/tries
-  };
-}
-```
 
 ## Why Ruby?
 
