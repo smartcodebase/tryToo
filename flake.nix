@@ -11,7 +11,7 @@
       systems = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
 
       flake = {
-        homeModules.default = { config, lib, pkgs, ... }:
+        homeManagerModules.default = { config, lib, pkgs, ... }:
           with lib;
           let
             cfg = config.programs.try;
@@ -22,8 +22,14 @@
 
               package = mkOption {
                 type = types.package;
-                default = inputs.self.packages.${pkgs.system}.default;
+                default = inputs.self.packages.${pkgs.system}.default.override { ruby = cfg.rubyPackage; };
                 description = "The try package to use.";
+              };
+
+              rubyPackage = mkOption {
+                type = types.package;
+                default = pkgs.ruby;
+                description = "The Ruby package to use for the try application.";
               };
 
               path = mkOption {
@@ -47,26 +53,23 @@
               '';
             };
           };
-
-        # Backwards compatibility - deprecated
-        homeManagerModules.default = builtins.trace 
-          "WARNING: homeManagerModules is deprecated and will be removed in a future version. Please use homeModules instead."
-          inputs.self.homeModules.default;
       };
 
       perSystem = { config, self', inputs', pkgs, system, ... }: {
-        packages.default = pkgs.stdenv.mkDerivation rec {
+        packages.default = pkgs.callPackage ({ ruby ? pkgs.ruby }: pkgs.stdenv.mkDerivation rec {
           pname = "try";
           version = "0.1.0";
 
           src = inputs.self;
-
-          buildInputs = [ pkgs.ruby ];
+          nativeBuildInputs = [ pkgs.makeBinaryWrapper ];
 
           installPhase = ''
             mkdir -p $out/bin
             cp try.rb $out/bin/try
             chmod +x $out/bin/try
+
+            wrapProgram $out/bin/try \
+              --prefix PATH : ${ruby}/bin
           '';
 
           meta = with pkgs.lib; {
@@ -76,7 +79,7 @@
             maintainers = [ ];
             platforms = platforms.unix;
           };
-        };
+        }) {};
 
         apps.default = {
           type = "app";
