@@ -27,10 +27,10 @@ curl -sL https://raw.githubusercontent.com/tobi/try/refs/heads/main/try.rb > ~/.
 chmod +x ~/.local/try.rb
 
 # Add to your shell (bash/zsh)
-echo 'eval "$(~/.local/try.rb init ~/src/tries)"' >> ~/.zshrc
+echo 'eval "$(ruby ~/.local/try.rb init ~/src/tries)"' >> ~/.zshrc
 
 # for fish shell users
-echo 'eval (~/.local/try.rb init ~/src/tries | string collect)' >> ~/.config/fish/config.fish
+echo 'eval "$(~/.local/try.rb init ~/src/tries | string collect)"' >> ~/.config/fish/config.fish
 ```
 
 ## The Problem
@@ -90,9 +90,9 @@ Not just substring matching - it's smart:
 - Fish:
 
   ```fish
-  eval (~/.local/try.rb init | string collect)
+  eval "(~/.local/try.rb init | string collect)"
   # or pick a path
-  eval (~/.local/try.rb init ~/src/tries | string collect)
+  eval "(~/.local/try.rb init ~/src/tries | string collect)"
   ```
 
 Notes:
@@ -186,6 +186,34 @@ nix run github:tobi/try init ~/my-tries
   };
 }
 ```
+
+## Homebrew
+
+### Quick start
+
+```bash
+brew tap tobi/try
+brew install try
+```
+
+After installation, add to your shell:
+
+- Bash/Zsh:
+
+  ```bash
+  # default is ~/src/tries
+  eval "$(try init)"
+  # or pick a path
+  eval "$(try init ~/src/tries)"
+  ```
+
+- Fish:
+
+  ```fish
+  eval "(try init | string collect)"
+  # or pick a path
+  eval "(try init ~/src/tries | string collect)"
+  ```
 
 ## Why Ruby?
 
